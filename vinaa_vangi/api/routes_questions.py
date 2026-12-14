@@ -16,6 +16,7 @@ from vinaa_vangi.models.question import (
     ReviewStatus,
 )
 from vinaa_vangi.services.math_verifier import verify_symbolic_answer
+from vinaa_vangi.services.quality_checks import run_quality_checks
 from vinaa_vangi.services.question_store import (
     create_question,
     duplicate_and_adapt,
@@ -23,6 +24,14 @@ from vinaa_vangi.services.question_store import (
     get_question_versions,
     list_questions,
     update_question,
+)
+from vinaa_vangi.services.workflow import (
+    WorkflowError,
+    add_comment,
+    bulk_edit_tags,
+    contribute_to_school_bank,
+    list_comments,
+    transition_review_status,
 )
 
 router = APIRouter(prefix="/api", tags=["questions"])
@@ -32,6 +41,89 @@ class MathVerifyRequest(BaseModel):
     math_expression: str = ""
     claimed_answer: str = ""
     numerical_spec: Optional[NumericalSpec] = None
+
+
+class WorkflowTransitionRequest(BaseModel):
+    target_status: ReviewStatus
+    actor_id: str = "reviewer-1"
+    actor_name: str = "Dr. Kavitha S. (HOD)"
+    actor_role: str = "reviewer"
+    comment: str = ""
+    require_second_reviewer: bool = False
+
+
+class CommentCreateRequest(BaseModel):
+    user_id: str = "reviewer-1"
+    user_name: str = "Dr. Kavitha S."
+    comment_type: str = "comment"
+    body: str
+
+
+class BulkTagRequest(BaseModel):
+    question_ids: list[str]
+    subject: Optional[str] = None
+    chapter: Optional[str] = None
+    topic: Optional[str] = None
+    cognitive_level: Optional[str] = None
+    difficulty: Optional[str] = None
+    add_tags: Optional[list[str]] = None
+    editor_name: str = "HOD"
+
+
+@router.post("/questions/quality-check")
+def api_quality_check(payload: QuestionCreate) -> dict[str, Any]:
+    return run_quality_checks(payload)
+
+
+@router.post("/questions/bulk-tags")
+def api_bulk_tags(body: BulkTagRequest) -> dict[str, Any]:
+    count = bulk_edit_tags(
+        question_ids=body.question_ids,
+        subject=body.subject,
+        chapter=body.chapter,
+        topic=body.topic,
+        cognitive_level=body.cognitive_level,
+        difficulty=body.difficulty,
+        add_tags=body.add_tags,
+        editor_name=body.editor_name,
+    )
+    return {"updated": count}
+
+
+@router.post("/questions/{question_id}/workflow")
+def api_workflow_transition(question_id: str, body: WorkflowTransitionRequest) -> dict[str, Any]:
+    try:
+        rec = transition_review_status(
+            question_id=question_id,
+            target_status=body.target_status,
+            actor_id=body.actor_id,
+            actor_name=body.actor_name,
+            actor_role=body.actor_role,
+            comment=body.comment,
+            require_second_reviewer=body.require_second_reviewer,
+        )
+        return {"question": rec.model_dump()}
+    except WorkflowError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/questions/{question_id}/contribute")
+def api_contribute_question(question_id: str, actor_id: str = "teacher-1", actor_name: str = "Anitha R.") -> dict[str, Any]:
+    try:
+        rec = contribute_to_school_bank(question_id, actor_id=actor_id, actor_name=actor_name)
+        return {"question": rec.model_dump()}
+    except WorkflowError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/questions/{question_id}/comments")
+def api_list_comments(question_id: str) -> dict[str, Any]:
+    return {"comments": list_comments(question_id)}
+
+
+@router.post("/questions/{question_id}/comments")
+def api_add_comment(question_id: str, body: CommentCreateRequest) -> dict[str, Any]:
+    return {"comment": add_comment(question_id, body.user_id, body.user_name, body.body, body.comment_type)}
 
 
 @router.get("/questions")

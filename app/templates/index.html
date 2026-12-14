@@ -95,6 +95,12 @@
           <select id="filterType" class="select-compact" aria-label="Filter by question type">
             <option value="">All Types</option>
           </select>
+          <select id="filterScope" class="select-compact" aria-label="Filter by bank scope">
+            <option value="">School + Personal</option>
+            <option value="school">School Bank</option>
+            <option value="personal">Personal Bank</option>
+          </select>
+          <button type="button" class="btn-mini" id="btnBulkTag" style="padding:7px 12px;">Bulk Edit Tags</button>
         </div>
 
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bankTableCaption">
@@ -387,9 +393,13 @@
         </div>
 
         <div id="sympyCheckStatus" class="notice-bar notice-mint" style="display:none;" role="status" aria-live="polite"></div>
+        <div id="qualityCheckResults" class="notice-bar notice-ice" style="display:none;" role="status" aria-live="polite"></div>
 
         <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;">
-          <button type="button" class="btn-mini" id="btnVerifyMath" style="padding:8px 14px;" data-i18n="actions.verify_math">Verify Math (SymPy)</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-mini" id="btnVerifyMath" style="padding:8px 14px;" data-i18n="actions.verify_math">Verify Math (SymPy)</button>
+            <button type="button" class="btn-mini" id="btnQualityCheck" style="padding:8px 14px;" data-i18n="actions.run_checks">Quality Checks</button>
+          </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn-secondary-pdf" style="width:auto;margin-top:0;" id="btnCancelQ" data-i18n="actions.cancel">Cancel</button>
             <button type="submit" class="btn-pill-black" data-i18n="actions.save_question">Save Question</button>

@@ -94,10 +94,12 @@
     const subject = document.getElementById('filterSubject')?.value;
     const cog = document.getElementById('filterCog')?.value;
     const qtype = document.getElementById('filterType')?.value;
+    const scope = document.getElementById('filterScope')?.value;
     if (q) params.set('q', q);
     if (subject) params.set('subject', subject);
     if (cog) params.set('cognitive_level', cog);
     if (qtype) params.set('question_type', qtype);
+    if (scope) params.set('bank_scope', scope);
 
     const res = await fetch(`/api/questions?${params.toString()}`);
     const data = await res.json();
@@ -157,6 +159,9 @@
               <div class="row-actions">
                 <button type="button" class="btn-mini btn-edit-q" data-qid="${escapeHtml(q.id)}">Edit</button>
                 <button type="button" class="btn-mini btn-dup-q" data-qid="${escapeHtml(q.id)}">Duplicate</button>
+                ${q.status === 'draft' ? `<button type="button" class="btn-mini btn-wf-q" data-qid="${escapeHtml(q.id)}" data-target="in_review">Submit</button>` : ''}
+                ${q.status === 'in_review' ? `<button type="button" class="btn-mini btn-wf-q" data-qid="${escapeHtml(q.id)}" data-target="approved">Approve</button>` : ''}
+                ${q.status === 'approved' ? `<button type="button" class="btn-mini btn-wf-q" data-qid="${escapeHtml(q.id)}" data-target="retired">Retire</button>` : ''}
               </div>
             </div>
             <div class="lang-ta" lang="ta">${escapeHtml(q.stem.ta || '—')}</div>
@@ -188,6 +193,26 @@
     tbody.querySelectorAll('.btn-dup-q').forEach((btn) => {
       btn.addEventListener('click', async () => {
         await fetch(`/api/questions/${btn.dataset.qid}/duplicate`, { method: 'POST' });
+        await fetchQuestions();
+      });
+    });
+
+    tbody.querySelectorAll('.btn-wf-q').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch(`/api/questions/${btn.dataset.qid}/workflow`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target_status: btn.dataset.target,
+            actor_id: 'reviewer-1',
+            actor_name: 'Dr. Kavitha S. (HOD)',
+            actor_role: document.getElementById('activeRoleSelect')?.value || 'reviewer'
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(err.detail || 'Workflow transition denied');
+        }
         await fetchQuestions();
       });
     });
@@ -329,9 +354,25 @@
       });
     });
 
-    ['searchInput', 'filterSubject', 'filterCog', 'filterType'].forEach((id) => {
+    ['searchInput', 'filterSubject', 'filterCog', 'filterType', 'filterScope'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener(id === 'searchInput' ? 'input' : 'change', fetchQuestions);
+    });
+
+    document.getElementById('btnBulkTag')?.addEventListener('click', async () => {
+      const ids = Array.from(state.selectedIds);
+      if (ids.length === 0) {
+        alert('Select one or more questions first to bulk edit tags.');
+        return;
+      }
+      const tag = prompt(`Add tag to ${ids.length} selected question(s) (e.g. Term-1, Important):`);
+      if (!tag || !tag.trim()) return;
+      await fetch('/api/questions/bulk-tags', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question_ids: ids, add_tags: [tag.trim()] })
+      });
+      await fetchQuestions();
     });
 
     document.getElementById('selectAll').addEventListener('change', (e) => {
@@ -348,6 +389,46 @@
 
     document.getElementById('qStemEn').addEventListener('input', updateMathLivePreview);
     document.getElementById('qStemTa').addEventListener('input', updateMathLivePreview);
+
+    document.getElementById('btnQualityCheck')?.addEventListener('click', async () => {
+      const payload = {
+        question_type: document.getElementById('qType').value,
+        subject: document.getElementById('qSubject').value.trim(),
+        grade: document.getElementById('qGrade').value.trim(),
+        chapter: document.getElementById('qChapter').value.trim(),
+        topic: document.getElementById('qTopic').value.trim(),
+        cognitive_level: document.getElementById('qCog').value,
+        difficulty: document.getElementById('qDiff').value,
+        marks: parseFloat(document.getElementById('qMarks').value || '1'),
+        expected_time_min: parseFloat(document.getElementById('qTime').value || '2'),
+        stem: {
+          en: document.getElementById('qStemEn').value.trim(),
+          ta: document.getElementById('qStemTa').value.trim()
+        },
+        correct_answer: {
+          en: document.getElementById('qAnsEn').value.trim(),
+          ta: document.getElementById('qAnsTa').value.trim()
+        },
+        options: parseOptionsLines(document.getElementById('qOptionsJson').value)
+      };
+      const res = await fetch('/api/questions/quality-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const box = document.getElementById('qualityCheckResults');
+      box.style.display = 'block';
+      if (data.items.length === 0) {
+        box.className = 'notice-bar notice-mint';
+        box.textContent = 'Quality checks passed with no warnings.';
+      } else {
+        box.className = data.error_count > 0 ? 'notice-bar notice-warn' : 'notice-bar notice-ice';
+        box.innerHTML = data.items
+          .map((w) => `<div>• <strong>[${w.severity.toUpperCase()}]</strong> ${escapeHtml(state.lang === 'ta' ? w.message_ta : w.message_en)}</div>`)
+          .join('');
+      }
+    });
 
     document.getElementById('btnVerifyMath').addEventListener('click', async () => {
       const expr = document.getElementById('qMathExpr').value;
