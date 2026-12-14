@@ -1,8 +1,9 @@
-const CACHE_NAME = 'vinaa-vangi-v1';
+const CACHE_NAME = 'vinaa-vangi-v2';
 const ASSETS = [
   '/',
   '/static/css/app.css',
   '/static/js/app.js',
+  '/static/js/views.js',
   '/static/vendor/katex/katex.min.css',
   '/static/vendor/katex/katex.min.js',
   '/static/vendor/katex/auto-render.min.js',

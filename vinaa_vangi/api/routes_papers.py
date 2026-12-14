@@ -15,6 +15,7 @@ from vinaa_vangi.models.paper import (
     PaperHeaderConfig,
     PaperQuestionSlot,
 )
+from vinaa_vangi.api.routes_blueprints import get_generated_paper
 from vinaa_vangi.services.accessibility import export_self_contained_html_quiz
 from vinaa_vangi.services.export_docx import export_answer_key_docx, export_paper_docx
 from vinaa_vangi.services.export_pdf import (
@@ -24,6 +25,7 @@ from vinaa_vangi.services.export_pdf import (
     verify_pdf_watermark,
 )
 from vinaa_vangi.services.question_store import get_question
+from vinaa_vangi.services.security import append_audit_log, check_time_lock_access, require_permission
 
 router = APIRouter(prefix="/api/papers", tags=["papers"])
 
@@ -126,6 +128,90 @@ def api_quick_export(req: QuickExportRequest) -> Response:
             headers={"Content-Disposition": f'attachment; filename="{paper.id}-KEY.docx"'},
         )
     if req.format == "omr_pdf":
+        data = export_omr_sheet_pdf(paper)
+        return Response(
+            content=data,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{paper.id}-OMR.pdf"'},
+        )
+    html_str = export_self_contained_html_quiz(paper)
+    return HTMLResponse(
+        content=html_str,
+        headers={"Content-Disposition": f'attachment; filename="{paper.id}-quiz.html"'},
+    )
+
+
+@router.get("/{paper_id}/export")
+def api_export_saved_paper(
+    paper_id: str,
+    format: Literal["pdf", "docx", "answer_key_pdf", "answer_key_docx", "omr_pdf", "html_quiz"] = "pdf",
+    layout: Literal["bilingual_side_by_side", "bilingual_stacked", "en", "ta"] = "bilingual_side_by_side",
+    variant: Literal["standard", "large_print", "accessible_alt", "scribe_friendly"] = "standard",
+    user_id: str = "exam-1",
+    user_name: str = "Meena K. (Exam Cell)",
+    actor_role: str = "exam_cell",
+    device: str = "Browser",
+    pdf_password: Optional[str] = None,
+) -> Response:
+    try:
+        perm = "paper:key_export" if "answer_key" in format else "paper:export"
+        require_permission(actor_role, perm)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+
+    paper = get_generated_paper(paper_id)
+    if not paper:
+        raise HTTPException(status_code=404, detail="Paper not found")
+    lock = check_time_lock_access(paper)
+    if not lock["unlocked"]:
+        raise HTTPException(status_code=403, detail=lock["reason"])
+
+    opts = ExportOptions(
+        layout=layout,
+        variant=variant,
+        watermark_user_id=user_id,
+        watermark_user_name=user_name,
+        watermark_device=device,
+        pdf_password=pdf_password,
+    )
+    append_audit_log(
+        actor_id=user_id,
+        actor_name=user_name,
+        actor_role=actor_role,
+        action="export_key" if "answer_key" in format else "export_paper",
+        target_type="paper",
+        target_id=paper.id,
+        details={"format": format, "variant": variant, "layout": layout},
+    )
+    if format == "pdf":
+        data, wm_id = export_paper_pdf(paper, opts)
+        return Response(
+            content=data,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{paper.id}.pdf"', "X-Watermark-Id": wm_id},
+        )
+    if format == "docx":
+        data = export_paper_docx(paper, opts)
+        return Response(
+            content=data,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="{paper.id}.docx"'},
+        )
+    if format == "answer_key_pdf":
+        data, wm_id = export_answer_key_pdf(paper, opts)
+        return Response(
+            content=data,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{paper.id}-KEY.pdf"', "X-Watermark-Id": wm_id},
+        )
+    if format == "answer_key_docx":
+        data = export_answer_key_docx(paper)
+        return Response(
+            content=data,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="{paper.id}-KEY.docx"'},
+        )
+    if format == "omr_pdf":
         data = export_omr_sheet_pdf(paper)
         return Response(
             content=data,

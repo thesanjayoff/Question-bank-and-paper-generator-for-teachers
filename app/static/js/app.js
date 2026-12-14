@@ -336,12 +336,24 @@
 
     document.querySelectorAll('.nav-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.nav-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach((t) => {
+          t.classList.remove('active');
+          t.setAttribute('aria-current', 'false');
+        });
         tab.classList.add('active');
+        tab.setAttribute('aria-current', 'page');
         const view = tab.dataset.view;
         state.activeView = view;
-        document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
-        document.getElementById('view-' + view)?.classList.add('active');
+        document.querySelectorAll('.view-panel').forEach((p) => {
+          p.classList.remove('active');
+          p.hidden = true;
+        });
+        const activePanel = document.getElementById('view-' + view);
+        if (activePanel) {
+          activePanel.classList.add('active');
+          activePanel.hidden = false;
+        }
+        window.dispatchEvent(new CustomEvent('vv:viewchange', { detail: { view } }));
       });
     });
 
@@ -598,6 +610,36 @@
         : 'Unlocked (Immediate release)';
     });
   }
+
+  function openPaperSlotsDialog(paper) {
+    const paperDialog = document.getElementById('paperDialog');
+    document.getElementById('paperDialogTitle').textContent = paper.title || 'Bilingual Paper Preview';
+    document.getElementById('paperDialogMeta').textContent =
+      `${paper.slots.length} Questions • ${paper.total_marks} Marks • Set ${paper.set_code || 'A'} • ${paper.status || 'draft'}`;
+    document.getElementById('paperDialogLock').textContent = paper.compromised
+      ? 'COMPROMISED'
+      : (paper.release_at ? `LOCKED UNTIL ${paper.release_at}` : 'UNLOCKED');
+    const body = document.getElementById('paperDialogQuestions');
+    body.innerHTML = paper.slots.map((s) => `
+      <div style="padding:10px 0;border-bottom:1px solid #eeeeee;">
+        <div style="display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px;">
+          <span>Q${escapeHtml(s.q_number)}. ${escapeHtml(s.question.stem.en)}</span>
+          <span style="white-space:nowrap;margin-left:12px;">[${s.question.marks}M]</span>
+        </div>
+        <div style="font-family:'Noto Sans Tamil',sans-serif;font-size:12.5px;color:#444444;" lang="ta">${escapeHtml(s.question.stem.ta)}</div>
+      </div>
+    `).join('');
+    renderMathIn(body);
+    paperDialog.showModal();
+  }
+
+  window.VV = {
+    escapeHtml,
+    renderMathIn,
+    getRole: () => document.getElementById('activeRoleSelect')?.value || 'exam_cell',
+    refreshBank: fetchQuestions,
+    openPaperSlotsDialog
+  };
 
   async function init() {
     if ('serviceWorker' in navigator) {

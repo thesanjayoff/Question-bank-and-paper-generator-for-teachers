@@ -19,6 +19,10 @@ from vinaa_vangi.services.blueprint_store import (
     save_blueprint,
 )
 from vinaa_vangi.services.paper_solver import solve_paper, suggest_swap_candidates
+from vinaa_vangi.services.parallel_forms import (
+    generate_emergency_alternate_paper,
+    generate_parallel_sets,
+)
 from vinaa_vangi.services.question_store import get_question, list_questions
 
 router = APIRouter(prefix="/api", tags=["blueprints"])
@@ -46,10 +50,10 @@ def save_generated_paper(paper: GeneratedPaper, db_path: Optional[Path] = None) 
         conn.execute(
             """
             INSERT INTO papers (
-                id, title, blueprint_id, set_code, parent_paper_id, status,
-                release_at, compromised, random_seed, bank_snapshot_hash,
+                id, title, blueprint_id, subject, grade, set_code, parent_paper_id, status,
+                release_at, compromised, random_seed, snapshot_hash,
                 generated_by, approvers_json, payload_enc, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 title = excluded.title,
                 status = excluded.status,
@@ -63,6 +67,8 @@ def save_generated_paper(paper: GeneratedPaper, db_path: Optional[Path] = None) 
                 paper.id,
                 paper.title,
                 paper.blueprint_id,
+                paper.subject,
+                paper.grade,
                 paper.set_code,
                 paper.parent_paper_id,
                 paper.status,
@@ -205,3 +211,50 @@ def api_swap_slot(paper_id: str, req: SwapSlotRequest) -> dict[str, Any]:
     paper.updated_at = datetime.now(timezone.utc).isoformat()
     save_generated_paper(paper)
     return {"paper": paper.model_dump()}
+
+
+class ParallelSetsRequest(BaseModel):
+    set_codes: list[str] = ["A", "B", "C"]
+    mode: str = "distinct_questions"
+    seed: int = 100
+
+
+@router.post("/papers/{paper_id}/parallel-sets")
+def api_parallel_sets(paper_id: str, req: ParallelSetsRequest) -> dict[str, Any]:
+    paper = get_generated_paper(paper_id)
+    if not paper:
+        raise HTTPException(status_code=404, detail="Paper not found")
+    bp = get_blueprint(paper.blueprint_id) if paper.blueprint_id else None
+    if not bp:
+        raise HTTPException(status_code=400, detail="Blueprint required for parallel form generation")
+    bank = list_questions(subject=paper.subject, grade=paper.grade, limit=5000)
+    out = generate_parallel_sets(
+        paper,
+        bp,
+        bank,
+        set_codes=req.set_codes,
+        mode="shuffled_order" if req.mode == "shuffled_order" else "distinct_questions",
+        seed=req.seed,
+    )
+    for p_dict in out["sets"]:
+        p_obj = GeneratedPaper.model_validate(p_dict)
+        if p_obj.id != paper.id:
+            save_generated_paper(p_obj)
+    return out
+
+
+@router.post("/papers/{paper_id}/emergency-alternate")
+def api_emergency_alternate(paper_id: str, actor_id: str = "exam-1") -> dict[str, Any]:
+    paper = get_generated_paper(paper_id)
+    if not paper:
+        raise HTTPException(status_code=404, detail="Paper not found")
+    bp = get_blueprint(paper.blueprint_id) if paper.blueprint_id else None
+    if not bp:
+        raise HTTPException(status_code=400, detail="Blueprint required for emergency alternate paper")
+    bank = list_questions(subject=paper.subject, grade=paper.grade, limit=5000)
+    res = generate_emergency_alternate_paper(paper, bp, bank, actor_id=actor_id)
+    if not res["feasible"]:
+        return res
+    alt: GeneratedPaper = res["paper"]
+    save_generated_paper(alt)
+    return {"feasible": True, "paper": alt.model_dump()}

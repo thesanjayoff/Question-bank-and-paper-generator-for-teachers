@@ -147,10 +147,33 @@ CREATE TABLE IF NOT EXISTS papers (
     approvers_json TEXT NOT NULL DEFAULT '[]',
     release_at TEXT,
     compromised INTEGER NOT NULL DEFAULT 0,
-    snapshot_hash TEXT NOT NULL,
+    random_seed INTEGER NOT NULL DEFAULT 42,
+    snapshot_hash TEXT NOT NULL DEFAULT '',
     payload_enc TEXT NOT NULL,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS paper_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    paper_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    edited_by TEXT NOT NULL,
+    change_summary TEXT NOT NULL,
+    payload_enc TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(paper_id) REFERENCES papers(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS share_tokens (
+    token TEXT PRIMARY KEY,
+    paper_id TEXT NOT NULL,
+    resource_kind TEXT NOT NULL,
+    created_by TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    revoked INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS paper_download_tokens (
@@ -198,6 +221,12 @@ CREATE TABLE IF NOT EXISTS item_analysis_runs (
 def init_db(db_path: Optional[Path] = None) -> None:
     with db_session(db_path) as conn:
         conn.executescript(SCHEMA_SQL)
+        # Lightweight forward-migration for existing runtime DBs
+        paper_cols = {r["name"] for r in conn.execute("PRAGMA table_info(papers)").fetchall()}
+        if "random_seed" not in paper_cols:
+            conn.execute("ALTER TABLE papers ADD COLUMN random_seed INTEGER NOT NULL DEFAULT 42")
+        if "snapshot_hash" not in paper_cols:
+            conn.execute("ALTER TABLE papers ADD COLUMN snapshot_hash TEXT NOT NULL DEFAULT ''")
         row = conn.execute("SELECT key FROM vocabularies WHERE key = 'school_default'").fetchone()
         if not row:
             default_vocab = {

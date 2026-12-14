@@ -11,12 +11,17 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from vinaa_vangi.api.routes_analysis import router as analysis_router
 from vinaa_vangi.api.routes_blueprints import router as blueprints_router
+from vinaa_vangi.api.routes_eval import router as eval_router
+from vinaa_vangi.api.routes_io import router as io_router
 from vinaa_vangi.api.routes_papers import router as papers_router
 from vinaa_vangi.api.routes_questions import router as questions_router
+from vinaa_vangi.api.routes_security import router as security_router
 from vinaa_vangi.config import APP_NAME, APP_NAME_TA, BASE_DIR, settings
 from vinaa_vangi.database import init_db
 from vinaa_vangi.services.blueprint_store import seed_starter_blueprints_if_empty
+from vinaa_vangi.services.security import seed_demo_users_if_empty
 from vinaa_vangi.services.seed_data import seed_demo_bank_if_empty
 
 TEMPLATES_DIR = BASE_DIR / "app" / "templates"
@@ -33,6 +38,7 @@ def load_i18n(lang: str) -> dict[str, Any]:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    seed_demo_users_if_empty()
     seed_demo_bank_if_empty()
     seed_starter_blueprints_if_empty()
     yield
@@ -44,6 +50,10 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(questions_router)
 app.include_router(papers_router)
 app.include_router(blueprints_router)
+app.include_router(io_router)
+app.include_router(security_router)
+app.include_router(analysis_router)
+app.include_router(eval_router)
 
 
 @app.middleware("http")

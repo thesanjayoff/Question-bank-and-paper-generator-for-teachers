@@ -124,48 +124,197 @@
         </div>
       </section>
 
-      <!-- Placeholder panels populated across subsequent modules -->
-      <section class="ledger-frame view-panel" id="view-generator" aria-label="Paper Generator">
+      <!-- Paper Generator View -->
+      <section class="ledger-frame view-panel" id="view-generator" aria-label="Paper Generator" hidden>
         <div class="ledger-bar">
           <div class="ledger-cap"><span data-i18n="nav.generator">Paper Generator</span></div>
+          <div class="ledger-meta" id="genBlueprintMeta">Constraint Solver (OR-Tools CP-SAT)</div>
         </div>
-        <div style="padding:20px;" id="generatorContainer">
-          <p class="sec-sub">Select approved questions or configure a Table of Specification blueprint to assemble a balanced paper.</p>
+        <div class="view-body" id="generatorContainer">
+          <div class="sub-card">
+            <div class="form-grid">
+              <div class="field">
+                <label for="genBlueprintSelect">Table of Specification (Blueprint)</label>
+                <select id="genBlueprintSelect" class="field-select"></select>
+              </div>
+              <div class="field">
+                <label for="genCandidateCount">Candidate Variants &amp; Seed</label>
+                <div class="inline-pair">
+                  <input type="number" id="genCandidateCount" class="field-input" min="1" max="4" value="2" aria-label="Candidate count">
+                  <input type="number" id="genSeed" class="field-input" value="42" aria-label="Random seed">
+                </div>
+              </div>
+            </div>
+            <div class="action-row" style="margin-top:8px;">
+              <label class="check-inline"><input type="checkbox" id="genAllowReview"> Include In-Review questions</label>
+              <label class="check-inline"><input type="checkbox" id="genIgnoreRepeat"> Ignore recent repeat window</label>
+              <label class="check-inline"><input type="checkbox" id="genRelaxChoice"> Relax internal choice matching</label>
+            </div>
+            <div class="action-row" style="margin-top:14px;">
+              <button type="button" class="btn-generate" style="width:auto;" id="btnSolvePaper">
+                <span data-i18n="actions.generate_paper">Generate Paper</span>
+              </button>
+              <button type="button" class="btn-secondary-pdf" style="width:auto;margin-top:0;" id="btnRefreshToS">Refresh ToS Coverage</button>
+            </div>
+          </div>
+
+          <div id="tosGridPanel" class="sub-card" aria-live="polite"></div>
+          <div id="genResultPanel" aria-live="polite"></div>
         </div>
       </section>
 
-      <section class="ledger-frame view-panel" id="view-papers" aria-label="Saved Papers">
+      <!-- Saved Papers View -->
+      <section class="ledger-frame view-panel" id="view-papers" aria-label="Saved Papers" hidden>
         <div class="ledger-bar">
           <div class="ledger-cap"><span data-i18n="nav.papers">Saved Papers</span></div>
+          <div class="action-row">
+            <select id="exportLayoutSelect" class="role-select" aria-label="Export layout">
+              <option value="bilingual_side_by_side">Bilingual Side-by-Side</option>
+              <option value="bilingual_stacked">Bilingual Stacked</option>
+              <option value="en">English Only</option>
+              <option value="ta">தமிழ் Only</option>
+            </select>
+            <select id="exportVariantSelect" class="role-select" aria-label="Accessibility variant">
+              <option value="standard">Standard Print</option>
+              <option value="large_print">Large Print (18pt)</option>
+              <option value="accessible_alt">Accessible Alt-Text</option>
+              <option value="scribe_friendly">Scribe-Friendly</option>
+            </select>
+            <button type="button" class="btn-mini" id="btnRefreshPapers">Refresh</button>
+          </div>
         </div>
-        <div style="padding:20px;" id="papersContainer">
-          <p class="sec-sub">Generated papers, parallel sets, and answer keys will appear here.</p>
+        <div class="view-body" id="papersContainer">
+          <div id="papersList" aria-live="polite"></div>
         </div>
       </section>
 
-      <section class="ledger-frame view-panel" id="view-io" aria-label="Import and Export">
+      <!-- Import / Export View -->
+      <section class="ledger-frame view-panel" id="view-io" aria-label="Import and Export" hidden>
         <div class="ledger-bar">
           <div class="ledger-cap"><span data-i18n="nav.io">Import / Export</span></div>
         </div>
-        <div style="padding:20px;" id="ioContainer">
+        <div class="view-body" id="ioContainer">
           <div class="notice-bar notice-warn" data-i18n="notices.copyright"></div>
+
+          <div class="sub-card">
+            <h2 class="sub-title">Export Question Bank</h2>
+            <p class="sec-sub" style="margin-bottom:10px;">Download the current question bank in open educational and spreadsheet formats.</p>
+            <div class="action-row">
+              <button type="button" class="btn-mini btn-bank-export" data-fmt="csv">CSV (UTF-8)</button>
+              <button type="button" class="btn-mini btn-bank-export" data-fmt="xlsx">Excel (.xlsx)</button>
+              <button type="button" class="btn-mini btn-bank-export" data-fmt="moodle_xml">Moodle XML</button>
+              <button type="button" class="btn-mini btn-bank-export" data-fmt="gift">GIFT</button>
+              <button type="button" class="btn-mini btn-bank-export" data-fmt="qti21">QTI 2.1 ZIP</button>
+              <button type="button" class="btn-mini btn-bank-export" data-fmt="qti30">QTI 3.0 ZIP</button>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <h2 class="sub-title">Safe Import (Preview Before Saving)</h2>
+            <form id="ioImportForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ioImportFormat">Source Format</label>
+                  <select id="ioImportFormat" class="field-select">
+                    <option value="csv">CSV</option>
+                    <option value="xlsx">Excel (.xlsx)</option>
+                    <option value="docx">Word (.docx)</option>
+                    <option value="moodle_xml">Moodle XML</option>
+                    <option value="gift">GIFT (.txt)</option>
+                    <option value="qti">QTI Package (.zip)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ioImportFile">Choose File</label>
+                  <input type="file" id="ioImportFile" class="field-input" required>
+                </div>
+                <div class="field">
+                  <label for="ioImportSubject">Default Subject (for DOCX/text)</label>
+                  <input type="text" id="ioImportSubject" class="field-input" value="Mathematics">
+                </div>
+                <div class="field">
+                  <label for="ioImportGrade">Default Grade</label>
+                  <input type="text" id="ioImportGrade" class="field-input" value="Class 9">
+                </div>
+              </div>
+              <div class="action-row" style="margin-top:8px;">
+                <button type="submit" class="btn-pill-black">Preview Import</button>
+              </div>
+            </form>
+            <div id="ioPreviewResult" style="margin-top:12px;" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 
-      <section class="ledger-frame view-panel" id="view-analysis" aria-label="Item Analysis">
+      <!-- Item Analysis View -->
+      <section class="ledger-frame view-panel" id="view-analysis" aria-label="Item Analysis" hidden>
         <div class="ledger-bar">
           <div class="ledger-cap"><span data-i18n="nav.analysis">Item Analysis</span></div>
+          <button type="button" class="btn-mini" id="btnPurgeExpiredAnalysis">Purge Expired Runs (DPDP)</button>
         </div>
-        <div style="padding:20px;" id="analysisContainer">
+        <div class="view-body" id="analysisContainer">
           <div class="notice-bar notice-ice" data-i18n="notices.dpdp"></div>
+
+          <div class="sub-card">
+            <h2 class="sub-title">Post-Exam Psychometric Analysis (p, D, Point-Biserial, KR-20)</h2>
+            <form id="analysisCsvForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="iaPaperSelect">Linked Saved Paper (optional)</label>
+                  <select id="iaPaperSelect" class="field-select">
+                    <option value="">Standalone CSV (use answer keys below)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="iaTitle">Assessment Title</label>
+                  <input type="text" id="iaTitle" class="field-input" value="Term 1 Post-Exam Item Analysis" required>
+                </div>
+                <div class="field">
+                  <label for="iaAnswerKeys">Answer Keys (comma-separated, if standalone)</label>
+                  <input type="text" id="iaAnswerKeys" class="field-input" value="A,B,C,D,A" placeholder="e.g. A,B,C,D,A">
+                </div>
+                <div class="field">
+                  <label for="iaCsvFile">Anonymized Student Responses CSV</label>
+                  <input type="file" id="iaCsvFile" class="field-input" accept=".csv">
+                </div>
+              </div>
+              <div class="action-row" style="margin-top:10px;">
+                <button type="submit" class="btn-pill-black">Analyze CSV</button>
+                <button type="button" class="btn-mini" id="btnDownloadSampleCsv">Download Sample Anonymized CSV</button>
+                <button type="button" class="btn-mini" id="btnRunDemoAnalysis">Run Instant Sample Analysis</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="iaReportPanel" aria-live="polite"></div>
+          <div id="iaHistoryPanel" class="sub-card" aria-live="polite"></div>
         </div>
       </section>
 
-      <section class="ledger-frame view-panel" id="view-security" aria-label="Security and Audit">
+      <!-- Security & Audit View -->
+      <section class="ledger-frame view-panel" id="view-security" aria-label="Security and Audit" hidden>
         <div class="ledger-bar">
           <div class="ledger-cap"><span data-i18n="nav.security">Security &amp; Audit</span></div>
+          <div class="action-row">
+            <button type="button" class="btn-mini" id="btnRunEval">Run Evaluation Harness</button>
+            <button type="button" class="btn-mini" id="btnDownloadBackup">Download Encrypted Backup</button>
+            <button type="button" class="btn-mini" id="btnRefreshAudit">Refresh Audit Log</button>
+          </div>
         </div>
-        <div style="padding:20px;" id="securityContainer"></div>
+        <div class="view-body" id="securityContainer">
+          <div class="sub-card">
+            <h2 class="sub-title">Verify PDF Traceable Watermark</h2>
+            <form id="watermarkVerifyForm" class="action-row">
+              <label for="wmVerifyFile" class="visually-hidden">Select exported PDF to verify watermark</label>
+              <input type="file" id="wmVerifyFile" class="field-input" accept=".pdf" style="max-width:340px;" required>
+              <button type="submit" class="btn-pill-black">Verify Watermark</button>
+            </form>
+            <div id="wmVerifyResult" style="margin-top:10px;" aria-live="polite"></div>
+          </div>
+
+          <div id="evalHarnessPanel" class="sub-card" style="display:none;" aria-live="polite"></div>
+          <div id="auditLogPanel" aria-live="polite"></div>
+        </div>
       </section>
     </div>
 
@@ -432,5 +581,6 @@
   <script defer src="/static/vendor/katex/katex.min.js"></script>
   <script defer src="/static/vendor/katex/auto-render.min.js"></script>
   <script defer src="/static/js/app.js"></script>
+  <script defer src="/static/js/views.js"></script>
 </body>
 </html>
