@@ -1,0 +1,86 @@
+{
+  "id": "bp-cbse-c9-sci-40",
+  "name": "CBSE Class 9 Science Competency Pattern (40 Marks Example)",
+  "subject": "Science",
+  "grade": "Class 9",
+  "board": "CBSE",
+  "total_marks": 40,
+  "duration_minutes": 120,
+  "language_mode": "bilingual_side_by_side",
+  "calculator_allowed": false,
+  "diagrams_allowed": true,
+  "source_reference": "Example template inspired by CBSE Class IX Science Sample Assessment Scheme (cbseacademic.nic.in). Marked as an editable example; verify against latest CBSE circular.",
+  "source_date": "2025-05-15",
+  "is_example_template": true,
+  "general_instructions_en": [
+    "All questions are compulsory. Internal choice is provided in select questions.",
+    "Section D includes source-based / case-based competency items."
+  ],
+  "general_instructions_ta": [
+    "அனைத்து வினாக்களும் கட்டாயமானவை. சில வினாக்களில் உள் தேர்வு வழங்கப்பட்டுள்ளது.",
+    "பகுதி D-ல் நிகழ்வு அடிப்படை வினாக்கள் உள்ளன."
+  ],
+  "sections": [
+    {
+      "code": "A",
+      "title_en": "Section A — MCQs & Assertion-Reason (1 Mark each)",
+      "title_ta": "பகுதி A — பல்தேர்வு & கூற்று-காரணம் (1 மதிப்பெண்)",
+      "question_types": ["mcq_single", "assertion_reason", "true_false", "fill_blank"],
+      "count": 10,
+      "marks_per_question": 1,
+      "internal_choice_count": 0
+    },
+    {
+      "code": "B",
+      "title_en": "Section B — Short Answer & Numericals (2 Marks each)",
+      "title_ta": "பகுதி B — குறு வினாக்கள் & கணக்குகள் (2 மதிப்பெண்கள்)",
+      "question_types": ["short_answer", "numerical", "mcq_multi"],
+      "count": 6,
+      "marks_per_question": 2,
+      "internal_choice_count": 1,
+      "internal_choice_same_chapter": false,
+      "internal_choice_same_level": false
+    },
+    {
+      "code": "C",
+      "title_en": "Section C — Case / Passage Competency (4 Marks each)",
+      "title_ta": "பகுதி C — நிகழ்வு / பத்தி வினாக்கள் (4 மதிப்பெண்கள்)",
+      "question_types": ["unseen_passage", "case_based", "match_following"],
+      "count": 2,
+      "marks_per_question": 4,
+      "internal_choice_count": 0
+    },
+    {
+      "code": "D",
+      "title_en": "Section D — Long Answer (5 Marks each)",
+      "title_ta": "பகுதி D — நெடு வினாக்கள் (5 மதிப்பெண்கள்)",
+      "question_types": ["long_answer"],
+      "count": 2,
+      "marks_per_question": 5,
+      "internal_choice_count": 1,
+      "internal_choice_same_chapter": false,
+      "internal_choice_same_level": false
+    }
+  ],
+  "chapter_weightages": [
+    { "chapter": "Motion", "min_marks": 4, "max_marks": 12, "required": true },
+    { "chapter": "Electric Charge & Current", "min_marks": 2, "max_marks": 10, "required": true },
+    { "chapter": "Atomic Structure", "min_marks": 2, "max_marks": 10, "required": true },
+    { "chapter": "Organization of Tissues", "min_marks": 2, "max_marks": 10, "required": true },
+    { "chapter": "Environmental Science", "min_marks": 4, "max_marks": 10, "required": true }
+  ],
+  "cognitive_targets": {
+    "remember": 0.15,
+    "understand": 0.30,
+    "apply": 0.35,
+    "analyse": 0.20
+  },
+  "difficulty_targets": {
+    "easy": 0.30,
+    "medium": 0.50,
+    "hard": 0.20
+  },
+  "max_questions_per_author": 25,
+  "avoid_recent_months": 3,
+  "avoid_last_n_papers": 2
+}

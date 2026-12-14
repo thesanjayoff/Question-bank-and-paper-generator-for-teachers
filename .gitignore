@@ -30,6 +30,7 @@ Thumbs.db
 .gemini/
 .agents/
 .codex/
+.impeccable/
 CLAUDE.md
 AGENTS.md
 GEMINI.md

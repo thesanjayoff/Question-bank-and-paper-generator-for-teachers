@@ -1,0 +1,87 @@
+{
+  "id": "bp-tn-c9-math-50",
+  "name": "TN State Board Class 9 Mathematics (50 Marks Example)",
+  "subject": "Mathematics",
+  "grade": "Class 9",
+  "board": "Tamil Nadu State Board",
+  "total_marks": 50,
+  "duration_minutes": 150,
+  "language_mode": "bilingual_side_by_side",
+  "calculator_allowed": false,
+  "diagrams_allowed": true,
+  "source_reference": "Example template aligned to Tamil Nadu SCERT Class 9 Mathematics Assessment Pattern (tnschools.gov.in / SCERT model structure). Teachers/exam cell must verify against current academic year circular.",
+  "source_date": "2025-06-01",
+  "is_example_template": true,
+  "general_instructions_en": [
+    "Answer all questions in Part I. Answer required number of questions in Parts II, III and IV.",
+    "Draw neat diagrams wherever necessary."
+  ],
+  "general_instructions_ta": [
+    "பகுதி I-ல் உள்ள அனைத்து வினாக்களுக்கும் விடையளிக்கவும். பகுதி II, III, IV-ல் தேவையான வினாக்களுக்கு விடையளிக்கவும்.",
+    "தேவையான இடங்களில் தெளிவான படங்கள் வரையவும்."
+  ],
+  "sections": [
+    {
+      "code": "I",
+      "title_en": "Part I — Objective Questions (1 Mark each)",
+      "title_ta": "பகுதி I — ஒரு மதிப்பெண் வினாக்கள்",
+      "question_types": ["mcq_single", "true_false", "fill_blank", "one_word", "assertion_reason"],
+      "count": 8,
+      "marks_per_question": 1,
+      "internal_choice_count": 0
+    },
+    {
+      "code": "II",
+      "title_en": "Part II — Very Short & Short Answer (2 Marks each)",
+      "title_ta": "பகுதி II — குறு வினாக்கள் (2 மதிப்பெண்கள்)",
+      "question_types": ["short_answer", "numerical", "mcq_multi"],
+      "count": 7,
+      "marks_per_question": 2,
+      "internal_choice_count": 1,
+      "internal_choice_same_chapter": true,
+      "internal_choice_same_level": false
+    },
+    {
+      "code": "III",
+      "title_en": "Part III — Application & Problem Solving (3 & 4 Marks)",
+      "title_ta": "பகுதி III — பயன்பாட்டுக் கணக்குகள்",
+      "question_types": ["numerical", "diagram_label", "match_following", "case_based"],
+      "count": 6,
+      "marks_per_question": 3,
+      "internal_choice_count": 0
+    },
+    {
+      "code": "IV",
+      "title_en": "Part IV — Long Answer / Proof (5 Marks each)",
+      "title_ta": "பகுதி IV — நெடு வினாக்கள் (5 மதிப்பெண்கள்)",
+      "question_types": ["long_answer"],
+      "count": 2,
+      "marks_per_question": 5,
+      "internal_choice_count": 1,
+      "internal_choice_same_chapter": true,
+      "internal_choice_same_level": true
+    }
+  ],
+  "chapter_weightages": [
+    { "chapter": "Algebra", "min_marks": 6, "max_marks": 18, "required": true },
+    { "chapter": "Set Language", "min_marks": 2, "max_marks": 10, "required": true },
+    { "chapter": "Mensuration", "min_marks": 3, "max_marks": 14, "required": true },
+    { "chapter": "Coordinate Geometry", "min_marks": 2, "max_marks": 12, "required": true },
+    { "chapter": "Trigonometry", "min_marks": 2, "max_marks": 12, "required": true },
+    { "chapter": "Statistics & Probability", "min_marks": 2, "max_marks": 10, "required": true }
+  ],
+  "cognitive_targets": {
+    "remember": 0.15,
+    "understand": 0.25,
+    "apply": 0.40,
+    "analyse": 0.20
+  },
+  "difficulty_targets": {
+    "easy": 0.30,
+    "medium": 0.50,
+    "hard": 0.20
+  },
+  "max_questions_per_author": 25,
+  "avoid_recent_months": 3,
+  "avoid_last_n_papers": 2
+}
