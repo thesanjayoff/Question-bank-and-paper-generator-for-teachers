@@ -38,9 +38,9 @@
   --ink: #050505;
   --ink-pill: #000000;
   --ink-active: #111111;
-  --muted-1: #777777;
-  --muted-2: #888888;
-  --muted-3: #999999;
+  --muted-1: #555555;
+  --muted-2: #595959;
+  --muted-3: #616161;
   --rule: #eeeeee;
   --rule-strong: #dddddd;
   --accent-soft: #ffeb77;
@@ -49,9 +49,9 @@
   --pastel-ice: #f0f8ff;
   --pastel-grey: #f5f5f5;
   --pastel-warn: #fff6e5;
-  --status-approved: #27876d;
-  --status-review: #3b82f6;
-  --status-draft: #777777;
+  --status-approved: #196e57;
+  --status-review: #1d4ed8;
+  --status-draft: #555555;
   --status-retired: #b45309;
   --status-danger: #b91c1c;
   --radius-pill: 24px;
@@ -282,13 +282,13 @@ button, input, select, textarea {
 }
 
 .ledger-bar {
-  min-height: 48px;
+  min-height: 52px;
   border-bottom: 1px solid var(--rule);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-right: 16px;
+  padding: 10px 16px;
   flex-wrap: wrap;
 }
 
@@ -301,9 +301,8 @@ button, input, select, textarea {
 
 .ledger-cap {
   background: var(--accent-soft);
-  height: 48px;
-  padding: 0 18px 0 16px;
-  border-bottom-right-radius: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-card);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -395,8 +394,8 @@ table.q-table {
 
 table.q-table th {
   text-align: left;
-  font-size: 10px;
-  line-height: 14px;
+  font-size: 11px;
+  line-height: 15px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -475,14 +474,14 @@ table.q-table tbody tr.is-selected td {
 .q-topic {
   display: block;
   margin-top: 5px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--muted-2);
 }
 
 .cog-tag {
   display: inline-block;
-  font-size: 10.5px;
-  line-height: 14px;
+  font-size: 11px;
+  line-height: 15px;
   padding: 3px 8px;
   border-radius: 4px;
   background: var(--pastel-grey);
@@ -496,7 +495,7 @@ table.q-table tbody tr.is-selected td {
 }
 
 .diff-val {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted-1);
   white-space: nowrap;
   text-transform: capitalize;
@@ -505,8 +504,8 @@ table.q-table tbody tr.is-selected td {
 .status-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 10px;
-  line-height: 13px;
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: var(--radius-badge);
@@ -545,8 +544,8 @@ table.q-table tbody tr.is-selected td {
   background: var(--ground);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-pill);
-  padding: 3px 9px;
-  font-size: 10.5px;
+  padding: 4px 10px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -613,7 +612,7 @@ table.q-table tbody tr.is-selected td {
 }
 
 .bp-stat-label {
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
   color: var(--muted-3);
@@ -651,7 +650,7 @@ table.q-table tbody tr.is-selected td {
 .bp-row-top {
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted-1);
 }
 
@@ -757,7 +756,7 @@ table.q-table tbody tr.is-selected td {
 }
 
 .sec-sub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-1);
 }
 
@@ -809,7 +808,7 @@ table.q-table tbody tr.is-selected td {
   border-radius: 6px;
   background: var(--ground);
   padding: 5px 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
   cursor: pointer;
@@ -827,13 +826,12 @@ table.q-table tbody tr.is-selected td {
 
 .watermark-notice .sec-label {
   color: var(--status-approved);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .watermark-notice .sec-sub {
   color: var(--status-approved);
-  opacity: 0.85;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 /* Native <dialog> Modals */
@@ -904,7 +902,7 @@ dialog.vv-dialog:modal {
 }
 
 .field label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted-1);
 }
@@ -930,7 +928,7 @@ dialog.vv-dialog:modal {
 .notice-bar {
   border-radius: var(--radius-card);
   padding: 10px 12px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   margin-bottom: 12px;
 }
 

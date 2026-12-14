@@ -11,6 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from vinaa_vangi.api.routes_papers import router as papers_router
 from vinaa_vangi.api.routes_questions import router as questions_router
 from vinaa_vangi.config import APP_NAME, APP_NAME_TA, BASE_DIR, settings
 from vinaa_vangi.database import init_db
@@ -38,6 +39,7 @@ app = FastAPI(title=APP_NAME, lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(questions_router)
+app.include_router(papers_router)
 
 
 @app.middleware("http")

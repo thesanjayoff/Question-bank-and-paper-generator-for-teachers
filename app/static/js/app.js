@@ -127,7 +127,7 @@
     const tbody = document.getElementById('qTableBody');
     if (!tbody) return;
     if (state.questions.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#777777;padding:28px;">No questions match the current filter. Click "Add Question" to author one.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted-1);padding:28px;">No questions match the current filter. Click "Add Question" to author one.</td></tr>`;
       updateSelectionSummary();
       return;
     }
@@ -550,7 +550,35 @@
       paperDialog.showModal();
     };
     document.getElementById('btnGenerate').addEventListener('click', openPreview);
-    document.getElementById('btnPdf').addEventListener('click', openPreview);
+    document.getElementById('btnPdf').addEventListener('click', async () => {
+      const ids = Array.from(state.selectedIds);
+      if (ids.length === 0) {
+        alert('Select at least one question from the bank first.');
+        return;
+      }
+      const res = await fetch('/api/papers/quick-export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: 'Vinaa Vangi Bilingual Assessment',
+          question_ids: ids,
+          format: 'pdf',
+          layout: 'bilingual_side_by_side',
+          user_name: document.getElementById('activeRoleSelect')?.value || 'Exam Cell'
+        })
+      });
+      if (!res.ok) {
+        alert('PDF export failed');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vinaa-vangi-paper.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
     document.getElementById('btnClosePaperDialog').addEventListener('click', () => paperDialog.close());
 
     // Safari fallback for closedby="any"
