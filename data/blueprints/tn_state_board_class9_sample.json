@@ -26,7 +26,7 @@
       "title_en": "Part I — Objective Questions (1 Mark each)",
       "title_ta": "பகுதி I — ஒரு மதிப்பெண் வினாக்கள்",
       "question_types": ["mcq_single", "true_false", "fill_blank", "one_word", "assertion_reason"],
-      "count": 8,
+      "count": 12,
       "marks_per_question": 1,
       "internal_choice_count": 0
     },
@@ -35,7 +35,7 @@
       "title_en": "Part II — Very Short & Short Answer (2 Marks each)",
       "title_ta": "பகுதி II — குறு வினாக்கள் (2 மதிப்பெண்கள்)",
       "question_types": ["short_answer", "numerical", "mcq_multi"],
-      "count": 7,
+      "count": 8,
       "marks_per_question": 2,
       "internal_choice_count": 1,
       "internal_choice_same_chapter": true,
@@ -43,10 +43,10 @@
     },
     {
       "code": "III",
-      "title_en": "Part III — Application & Problem Solving (3 & 4 Marks)",
-      "title_ta": "பகுதி III — பயன்பாட்டுக் கணக்குகள்",
+      "title_en": "Part III — Application & Problem Solving (3 Marks each)",
+      "title_ta": "பகுதி III — பயன்பாட்டுக் கணக்குகள் (3 மதிப்பெண்கள்)",
       "question_types": ["numerical", "diagram_label", "match_following", "case_based"],
-      "count": 6,
+      "count": 4,
       "marks_per_question": 3,
       "internal_choice_count": 0
     },
@@ -81,7 +81,7 @@
     "medium": 0.50,
     "hard": 0.20
   },
-  "max_questions_per_author": 25,
+  "max_questions_per_author": 30,
   "avoid_recent_months": 3,
   "avoid_last_n_papers": 2
 }
