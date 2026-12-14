@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local runtime & secrets
+*.db
+*.db-journal
+*.sqlite
+*.key
+.env
+.env.*
+data/runtime/
+data/backups/
+exports_tmp/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Never commit AI tool directories or logs
+.claude/
+.gemini/
+.agents/
+.codex/
+CLAUDE.md
+AGENTS.md
+GEMINI.md

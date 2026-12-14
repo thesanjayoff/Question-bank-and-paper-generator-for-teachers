@@ -1,0 +1,16 @@
+{
+  "name": "Vinaa Vangi",
+  "short_name": "Vinaa Vangi",
+  "description": "Bilingual Tamil and English School Question Bank & Exam Paper Generator",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

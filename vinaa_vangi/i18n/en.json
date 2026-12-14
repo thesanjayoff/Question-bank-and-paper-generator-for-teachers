@@ -1,0 +1,105 @@
+{
+  "app_name": "Vinaa Vangi",
+  "tagline": "Bilingual School Question Bank & Paper Generator",
+  "nav": {
+    "bank": "Question Bank",
+    "generator": "Paper Generator",
+    "blueprints": "Blueprints",
+    "papers": "Saved Papers",
+    "analysis": "Item Analysis",
+    "io": "Import / Export",
+    "security": "Security & Audit",
+    "eval": "Evaluation"
+  },
+  "actions": {
+    "add_question": "Add Question",
+    "save_question": "Save Question",
+    "duplicate_adapt": "Duplicate & Adapt",
+    "generate_paper": "Generate Paper",
+    "export_pdf": "Save as PDF",
+    "export_docx": "Export Word (DOCX)",
+    "answer_key": "Answer Key",
+    "marking_scheme": "Marking Scheme",
+    "emergency_alternate": "Emergency Alternate",
+    "mark_compromised": "Mark Compromised",
+    "verify_math": "Verify Math (SymPy)",
+    "run_checks": "Quality Checks",
+    "submit_review": "Submit for Review",
+    "approve": "Approve",
+    "retire": "Retire",
+    "cancel": "Cancel",
+    "close": "Close",
+    "login": "Sign In",
+    "logout": "Sign Out"
+  },
+  "filters": {
+    "all": "All",
+    "approved": "Approved",
+    "in_review": "In Review",
+    "draft": "Draft",
+    "retired": "Retired"
+  },
+  "columns": {
+    "sno": "S NO",
+    "question_bilingual": "QUESTION (ENGLISH / தமிழ் UNICODE)",
+    "cogs": "COGS",
+    "marks": "MARKS",
+    "difficulty": "DIFFICULTY",
+    "status": "STATUS"
+  },
+  "question_types": {
+    "mcq_single": "MCQ (Single Correct)",
+    "mcq_multi": "MCQ (Multiple Correct)",
+    "true_false": "True / False",
+    "fill_blank": "Fill in the Blanks",
+    "match_following": "Match the Following",
+    "one_word": "One-Word / Very Short Answer",
+    "short_answer": "Short Answer",
+    "long_answer": "Long Answer",
+    "case_based": "Case / Source-Based",
+    "assertion_reason": "Assertion - Reason",
+    "numerical": "Numerical (Units & Tolerance)",
+    "diagram_label": "Diagram Labelling",
+    "unseen_passage": "Unseen Passage"
+  },
+  "blooms": {
+    "remember": "Remember",
+    "understand": "Understand",
+    "apply": "Apply",
+    "analyse": "Analyse",
+    "evaluate": "Evaluate",
+    "create": "Create"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "status": {
+    "draft": "Draft",
+    "in_review": "In Review",
+    "approved": "Approved",
+    "retired": "Retired"
+  },
+  "blueprint": {
+    "title": "Table of Specification",
+    "selected_marks": "Selected Marks",
+    "questions": "Questions",
+    "infeasible_hint": "Diagnose Conflicts",
+    "coverage_gaps": "Topics Needing Questions"
+  },
+  "security": {
+    "title": "Paper Security",
+    "time_lock": "Time-Locked Release",
+    "rbac": "Role-Based Access",
+    "watermark_active": "Traceable Watermark Active",
+    "watermark_notice": "Copies are visibly and invisibly watermarked with your user ID, device, and timestamp.",
+    "two_person": "Two-Person Approval Required",
+    "audit_chain": "Hash-Chained Audit Log"
+  },
+  "notices": {
+    "dpdp": "Privacy & DPDP Notice (Not Legal Advice): Item analysis stores only anonymized roll IDs and question-level scores locally on the school server. No student names, ads, or telemetry are collected. The school is responsible for its own compliance with India's Digital Personal Data Protection (DPDP) Act, including retention and deletion policies.",
+    "copyright": "Copyright Reminder: Ship no unauthorized third-party textbook, guide, or board paper text. Record the source label and confirm teacher responsibility before importing.",
+    "ai_draft": "AI Draft Notice: AI-generated questions are unapproved drafts and must be reviewed and verified by a teacher before use."
+  }
+}

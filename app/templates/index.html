@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{APP_NAME}} — Bilingual Question Bank &amp; Paper Generator</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <a href="#mainWorkspace" class="skip-link visually-hidden">Skip to main workspace</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="brand" aria-label="{{APP_NAME}} Home">
+        <svg width="22" height="24" viewBox="0 0 22 24" fill="none" aria-hidden="true">
+          <path d="M2 2H14V8H20V22H2V2Z" fill="#050505"/>
+          <rect x="14" y="2" width="6" height="6" fill="#ffffff"/>
+        </svg>
+        <span class="brand-wordmark" id="brandWordmark">{{APP_NAME}}</span>
+      </a>
+      <span class="context-pill" id="contextPill" data-i18n="tagline">Bilingual School Question Bank &amp; Paper Generator</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Workspace navigation">
+      <button class="nav-tab active" type="button" data-view="bank" data-i18n="nav.bank">Question Bank</button>
+      <button class="nav-tab" type="button" data-view="generator" data-i18n="nav.generator">Paper Generator</button>
+      <button class="nav-tab" type="button" data-view="papers" data-i18n="nav.papers">Saved Papers</button>
+      <button class="nav-tab" type="button" data-view="io" data-i18n="nav.io">Import / Export</button>
+      <button class="nav-tab" type="button" data-view="analysis" data-i18n="nav.analysis">Item Analysis</button>
+      <button class="nav-tab" type="button" data-view="security" data-i18n="nav.security">Security &amp; Audit</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="lang-toggle" role="group" aria-label="Interface language">
+        <button type="button" class="lang-btn active" id="btnEn" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" id="btnTa" aria-pressed="false">தமிழ்</button>
+      </div>
+      <button type="button" class="btn-pill-black" id="btnNewQ">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span data-i18n="actions.add_question">Add Question</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace" id="mainWorkspace" tabindex="-1">
+    <div id="primaryColumn">
+      <!-- Question Bank View -->
+      <section class="ledger-frame view-panel active" id="view-bank" aria-label="Bilingual Question Bank">
+        <div class="ledger-bar">
+          <div class="ledger-bar-left">
+            <div class="ledger-cap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 12 12 17 22 12"></polyline>
+                <polyline points="2 17 12 22 22 17"></polyline>
+              </svg>
+              <span data-i18n="nav.bank">Question Bank</span>
+            </div>
+
+            <div class="filter-group" role="group" aria-label="Filter by review status">
+              <button type="button" class="filter-chip active" data-filter="all" id="chipAll">All (0)</button>
+              <button type="button" class="filter-chip" data-filter="approved" data-i18n="filters.approved">Approved</button>
+              <button type="button" class="filter-chip" data-filter="in_review" data-i18n="filters.in_review">In Review</button>
+              <button type="button" class="filter-chip" data-filter="draft" data-i18n="filters.draft">Draft</button>
+              <button type="button" class="filter-chip" data-filter="retired" data-i18n="filters.retired">Retired</button>
+            </div>
+          </div>
+
+          <div class="ledger-meta" id="selectionMeta">
+            <strong>0</strong> selected • <strong>0</strong> marks
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <label for="searchInput" class="visually-hidden">Search questions</label>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search English, தமிழ், chapter, topic, tags...">
+          <select id="filterSubject" class="select-compact" aria-label="Filter by subject">
+            <option value="">All Subjects</option>
+          </select>
+          <select id="filterCog" class="select-compact" aria-label="Filter by cognitive level">
+            <option value="">All Levels</option>
+            <option value="remember">Remember</option>
+            <option value="understand">Understand</option>
+            <option value="apply">Apply</option>
+            <option value="analyse">Analyse</option>
+            <option value="evaluate">Evaluate</option>
+            <option value="create">Create</option>
+          </select>
+          <select id="filterType" class="select-compact" aria-label="Filter by question type">
+            <option value="">All Types</option>
+          </select>
+        </div>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bankTableCaption">
+          <table class="q-table">
+            <caption id="bankTableCaption" class="visually-hidden">Bilingual Question Bank Ledger</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-check"><input type="checkbox" class="q-checkbox" id="selectAll" aria-label="Select all visible questions"></th>
+                <th scope="col" class="col-sno" data-i18n="columns.sno">S NO</th>
+                <th scope="col" data-i18n="columns.question_bilingual">QUESTION (ENGLISH / தமிழ் UNICODE)</th>
+                <th scope="col" data-i18n="columns.cogs">COGS</th>
+                <th scope="col" data-i18n="columns.marks">MARKS</th>
+                <th scope="col" data-i18n="columns.difficulty">DIFFICULTY</th>
+                <th scope="col" data-i18n="columns.status">STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="qTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Placeholder panels populated across subsequent modules -->
+      <section class="ledger-frame view-panel" id="view-generator" aria-label="Paper Generator">
+        <div class="ledger-bar">
+          <div class="ledger-cap"><span data-i18n="nav.generator">Paper Generator</span></div>
+        </div>
+        <div style="padding:20px;" id="generatorContainer">
+          <p class="sec-sub">Select approved questions or configure a Table of Specification blueprint to assemble a balanced paper.</p>
+        </div>
+      </section>
+
+      <section class="ledger-frame view-panel" id="view-papers" aria-label="Saved Papers">
+        <div class="ledger-bar">
+          <div class="ledger-cap"><span data-i18n="nav.papers">Saved Papers</span></div>
+        </div>
+        <div style="padding:20px;" id="papersContainer">
+          <p class="sec-sub">Generated papers, parallel sets, and answer keys will appear here.</p>
+        </div>
+      </section>
+
+      <section class="ledger-frame view-panel" id="view-io" aria-label="Import and Export">
+        <div class="ledger-bar">
+          <div class="ledger-cap"><span data-i18n="nav.io">Import / Export</span></div>
+        </div>
+        <div style="padding:20px;" id="ioContainer">
+          <div class="notice-bar notice-warn" data-i18n="notices.copyright"></div>
+        </div>
+      </section>
+
+      <section class="ledger-frame view-panel" id="view-analysis" aria-label="Item Analysis">
+        <div class="ledger-bar">
+          <div class="ledger-cap"><span data-i18n="nav.analysis">Item Analysis</span></div>
+        </div>
+        <div style="padding:20px;" id="analysisContainer">
+          <div class="notice-bar notice-ice" data-i18n="notices.dpdp"></div>
+        </div>
+      </section>
+
+      <section class="ledger-frame view-panel" id="view-security" aria-label="Security and Audit">
+        <div class="ledger-bar">
+          <div class="ledger-cap"><span data-i18n="nav.security">Security &amp; Audit</span></div>
+        </div>
+        <div style="padding:20px;" id="securityContainer"></div>
+      </section>
+    </div>
+
+    <!-- Right Rail: Table of Specification & Security Controls -->
+    <aside class="side-rail">
+      <section class="panel" aria-label="Table of Specification and Paper Generator">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            <span data-i18n="blueprint.title">Table of Specification</span>
+          </h2>
+          <span class="panel-tag" id="activeBlueprintTag">TN-C9</span>
+        </div>
+
+        <div class="bp-summary">
+          <div class="bp-stat">
+            <div class="bp-stat-label" data-i18n="blueprint.selected_marks">Selected Marks</div>
+            <div class="bp-stat-value"><span id="bpMarks" style="font-size:20px;font-weight:700;color:#050505;">0</span> <span>/ 50</span></div>
+          </div>
+          <div class="bp-stat">
+            <div class="bp-stat-label" data-i18n="blueprint.questions">Questions</div>
+            <div class="bp-stat-value"><span id="bpCount" style="font-size:20px;font-weight:700;color:#050505;">0</span> <span>/ 20</span></div>
+          </div>
+        </div>
+
+        <div class="bp-bars" aria-label="Bloom's taxonomy distribution">
+          <div class="bp-row">
+            <div class="bp-row-top"><span>Remember</span><strong id="cogRemember">0m</strong></div>
+            <div class="bp-track"><div class="bp-fill" id="barRemember" style="width: 0%;"></div></div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-row-top"><span>Understand</span><strong id="cogUnderstand">0m</strong></div>
+            <div class="bp-track"><div class="bp-fill" id="barUnderstand" style="width: 0%;"></div></div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-row-top"><span>Apply</span><strong id="cogApply">0m</strong></div>
+            <div class="bp-track"><div class="bp-fill" id="barApply" style="width: 0%;"></div></div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-row-top"><span>Analyse+</span><strong id="cogAnalyse">0m</strong></div>
+            <div class="bp-track"><div class="bp-fill mint" id="barAnalyse" style="width: 0%;"></div></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-generate" id="btnGenerate">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span data-i18n="actions.generate_paper">Generate Paper</span>
+        </button>
+
+        <button type="button" class="btn-secondary-pdf" id="btnPdf">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span data-i18n="actions.export_pdf">Save as PDF</span>
+        </button>
+      </section>
+
+      <section class="panel" aria-label="Paper Security Controls">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span data-i18n="security.title">Paper Security</span>
+          </h2>
+        </div>
+
+        <div class="sec-list">
+          <div class="sec-row">
+            <div class="sec-info">
+              <span class="sec-label" data-i18n="security.time_lock">Time-Locked Release</span>
+              <span class="sec-sub" id="lockStatusText">Encrypted until exam release</span>
+            </div>
+            <label class="switch" aria-label="Toggle time-locked release">
+              <input type="checkbox" id="toggleTimeLock" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="sec-row">
+            <div class="sec-info">
+              <span class="sec-label" data-i18n="security.rbac">Role-Based Access</span>
+              <span class="sec-sub">Active session role</span>
+            </div>
+            <select class="role-select" id="activeRoleSelect" aria-label="Select active demo role">
+              <option value="exam_cell">Exam Cell</option>
+              <option value="reviewer">Reviewer / HOD</option>
+              <option value="author">Author</option>
+              <option value="admin">Admin</option>
+              <option value="read_only">Read-Only</option>
+            </select>
+          </div>
+
+          <div class="watermark-notice">
+            <div class="sec-info">
+              <span class="sec-label" data-i18n="security.watermark_active">Traceable Watermark Active</span>
+              <span class="sec-sub" data-i18n="security.watermark_notice">Copies are visibly and invisibly watermarked with your user ID, device, and timestamp.</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#27876d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="notice-footer">
+    <div class="notice-bar notice-ice" id="dpdpFooter" data-i18n="notices.dpdp"></div>
+  </footer>
+
+  <!-- Native <dialog> Question Editor -->
+  <dialog id="questionDialog" class="vv-dialog" aria-labelledby="qDialogTitle" closedby="closerequest">
+    <div class="dialog-body">
+      <div class="modal-top">
+        <h1 id="qDialogTitle" style="font-size:16px;font-weight:700;">Add / Edit Bilingual Question</h1>
+        <button type="button" class="modal-close" id="btnCloseQDialog" aria-label="Close editor">&times;</button>
+      </div>
+
+      <form id="questionForm">
+        <input type="hidden" id="qEditId" value="">
+        <div class="form-grid">
+          <div class="field">
+            <label for="qType">Question Type</label>
+            <select id="qType" class="field-select" required></select>
+          </div>
+          <div class="field">
+            <label for="qSubject">Subject</label>
+            <input type="text" id="qSubject" class="field-input" value="Mathematics" required>
+          </div>
+          <div class="field">
+            <label for="qGrade">Class / Grade</label>
+            <input type="text" id="qGrade" class="field-input" value="Class 9" required>
+          </div>
+          <div class="field">
+            <label for="qChapter">Chapter</label>
+            <input type="text" id="qChapter" class="field-input" value="Algebra" required>
+          </div>
+          <div class="field">
+            <label for="qTopic">Topic</label>
+            <input type="text" id="qTopic" class="field-input" value="Polynomials">
+          </div>
+          <div class="field">
+            <label for="qCog">Bloom's Cognitive Level</label>
+            <select id="qCog" class="field-select">
+              <option value="remember">Remember</option>
+              <option value="understand" selected>Understand</option>
+              <option value="apply">Apply</option>
+              <option value="analyse">Analyse</option>
+              <option value="evaluate">Evaluate</option>
+              <option value="create">Create</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qDiff">Difficulty</label>
+            <select id="qDiff" class="field-select">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qMarks">Marks &amp; Expected Time (min)</label>
+            <div style="display:flex;gap:8px;">
+              <input type="number" id="qMarks" class="field-input" min="0.5" step="0.5" value="2" required>
+              <input type="number" id="qTime" class="field-input" min="0.5" step="0.5" value="3" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="qStemEn">Question Stem (English — supports $LaTeX$)</label>
+            <textarea id="qStemEn" class="field-textarea" rows="3" placeholder="e.g. Simplify $(2x + 3)(x - 4)$." required></textarea>
+          </div>
+          <div class="field">
+            <label for="qStemTa">வினா (தமிழ் Unicode — $LaTeX$ உடன்)</label>
+            <textarea id="qStemTa" class="field-textarea" rows="3" placeholder="எ.கா. சுருக்குக: $(2x + 3)(x - 4)$"></textarea>
+          </div>
+
+          <div class="field full">
+            <label>Live Bilingual &amp; Math Preview</label>
+            <div class="preview-box" id="mathLivePreview">Type an expression like $x^2 - 5x + 6 = 0$ to preview.</div>
+          </div>
+
+          <div class="field">
+            <label for="qMathExpr">Math Expression (for SymPy check)</label>
+            <input type="text" id="qMathExpr" class="field-input" placeholder="e.g. (2*x + 3)*(x - 4) or x^2 - 5*x + 6 = 0">
+          </div>
+          <div class="field">
+            <label for="qAnsEn">Correct / Model Answer (English)</label>
+            <input type="text" id="qAnsEn" class="field-input" placeholder="e.g. 2*x^2 - 5*x - 12 or 2, 3">
+          </div>
+          <div class="field">
+            <label for="qAnsTa">சரியான விடை (தமிழ்)</label>
+            <input type="text" id="qAnsTa" class="field-input">
+          </div>
+          <div class="field">
+            <label for="qSourceType">Source &amp; Copyright Label</label>
+            <select id="qSourceType" class="field-select">
+              <option value="own">Own Original Question</option>
+              <option value="adapted">Adapted</option>
+              <option value="textbook">Textbook Reference</option>
+              <option value="previous_paper">Previous Paper (Reference)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="qOptionsJson">MCQ Options (one per line: A|English|Tamil|correct, optional)</label>
+            <textarea id="qOptionsJson" class="field-textarea" rows="3" placeholder="A|2x^2 - 5x - 12|2x^2 - 5x - 12|true"></textarea>
+          </div>
+          <div class="field full">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="qCopyrightOk" checked required>
+              <span>I confirm this content respects copyright and contains no unauthorized third-party text.</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="sympyCheckStatus" class="notice-bar notice-mint" style="display:none;" role="status" aria-live="polite"></div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" class="btn-mini" id="btnVerifyMath" style="padding:8px 14px;" data-i18n="actions.verify_math">Verify Math (SymPy)</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-secondary-pdf" style="width:auto;margin-top:0;" id="btnCancelQ" data-i18n="actions.cancel">Cancel</button>
+            <button type="submit" class="btn-pill-black" data-i18n="actions.save_question">Save Question</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> Paper Preview Modal -->
+  <dialog id="paperDialog" class="vv-dialog" aria-labelledby="paperDialogTitle" closedby="any">
+    <div class="dialog-body">
+      <div class="modal-top">
+        <div>
+          <h1 id="paperDialogTitle" style="font-size:16px;font-weight:700;">Bilingual Paper Preview</h1>
+          <div style="font-size:12px;color:#777777;" id="paperDialogMeta"></div>
+        </div>
+        <button type="button" class="modal-close" id="btnClosePaperDialog" aria-label="Close preview">&times;</button>
+      </div>
+      <div class="notice-bar notice-mint" style="display:flex;justify-content:space-between;font-weight:600;">
+        <span>WATERMARK: TRACEABLE COPY</span>
+        <span id="paperDialogLock">TIME-LOCKED</span>
+      </div>
+      <div id="paperDialogQuestions"></div>
+    </div>
+  </dialog>
+
+  <script defer src="/static/vendor/katex/katex.min.js"></script>
+  <script defer src="/static/vendor/katex/auto-render.min.js"></script>
+  <script defer src="/static/js/app.js"></script>
+</body>
+</html>
