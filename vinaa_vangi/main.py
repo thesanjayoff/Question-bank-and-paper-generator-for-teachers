@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from vinaa_vangi.api.routes_questions import router as questions_router
 from vinaa_vangi.config import APP_NAME, APP_NAME_TA, BASE_DIR, settings
 from vinaa_vangi.database import init_db
+from vinaa_vangi.services.seed_data import seed_demo_bank_if_empty
 
 TEMPLATES_DIR = BASE_DIR / "app" / "templates"
 STATIC_DIR = BASE_DIR / "app" / "static"
@@ -29,6 +30,7 @@ def load_i18n(lang: str) -> dict[str, Any]:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    seed_demo_bank_if_empty()
     yield
 
 

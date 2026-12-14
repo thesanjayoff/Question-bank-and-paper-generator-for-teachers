@@ -15,6 +15,11 @@ from vinaa_vangi.models.question import (
     QuestionUpdate,
     ReviewStatus,
 )
+from vinaa_vangi.services.duplicates import (
+    find_duplicates_for_question,
+    resolve_duplicate,
+    scan_bank_duplicates,
+)
 from vinaa_vangi.services.math_verifier import verify_symbolic_answer
 from vinaa_vangi.services.quality_checks import run_quality_checks
 from vinaa_vangi.services.question_store import (
@@ -68,6 +73,39 @@ class BulkTagRequest(BaseModel):
     difficulty: Optional[str] = None
     add_tags: Optional[list[str]] = None
     editor_name: str = "HOD"
+
+
+class DuplicateResolveRequest(BaseModel):
+    primary_id: str
+    duplicate_id: str
+    action: str = "link"
+    actor_name: str = "HOD"
+
+
+@router.get("/duplicates/scan")
+def api_scan_duplicates(threshold: float = 0.72, subject: Optional[str] = None) -> dict[str, Any]:
+    return {"matches": scan_bank_duplicates(threshold=threshold, subject=subject)}
+
+
+@router.post("/duplicates/resolve")
+def api_resolve_duplicate(body: DuplicateResolveRequest) -> dict[str, Any]:
+    try:
+        return resolve_duplicate(
+            body.primary_id,
+            body.duplicate_id,
+            action="merge" if body.action == "merge" else "link",
+            actor_name=body.actor_name,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@router.get("/questions/{question_id}/duplicates")
+def api_question_duplicates(question_id: str, threshold: float = 0.62) -> dict[str, Any]:
+    q = get_question(question_id)
+    if not q:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return {"matches": find_duplicates_for_question(q, threshold=threshold)}
 
 
 @router.post("/questions/quality-check")

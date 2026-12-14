@@ -375,6 +375,42 @@
       await fetchQuestions();
     });
 
+    document.getElementById('btnScanDup')?.addEventListener('click', async () => {
+      const panel = document.getElementById('dupPanel');
+      panel.style.display = 'block';
+      panel.textContent = 'Scanning English, Tamil, and bilingual concepts for near-duplicates...';
+      const res = await fetch('/api/duplicates/scan?threshold=0.75');
+      const data = await res.json();
+      const matches = (data.matches || []).slice(0, 8);
+      if (matches.length === 0) {
+        panel.className = 'notice-bar notice-mint';
+        panel.textContent = 'No high-similarity duplicates found at threshold 0.75.';
+        return;
+      }
+      panel.className = 'notice-bar notice-warn';
+      panel.innerHTML = `<strong>${data.matches.length} near-duplicate pair(s) detected:</strong>` +
+        matches.map((m) => `
+          <div style="margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <span><strong>${escapeHtml(m.question_a)}</strong> ↔ <strong>${escapeHtml(m.question_b)}</strong> (${Math.round(m.score * 100)}% • ${escapeHtml(m.match_kind)})</span>
+            <span>
+              <button type="button" class="btn-mini btn-dup-resolve" data-a="${escapeHtml(m.question_a)}" data-b="${escapeHtml(m.question_b)}" data-act="link">Link</button>
+              <button type="button" class="btn-mini btn-dup-resolve" data-a="${escapeHtml(m.question_a)}" data-b="${escapeHtml(m.question_b)}" data-act="merge">Merge</button>
+            </span>
+          </div>
+        `).join('');
+      panel.querySelectorAll('.btn-dup-resolve').forEach((b) => {
+        b.addEventListener('click', async () => {
+          await fetch('/api/duplicates/resolve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ primary_id: b.dataset.a, duplicate_id: b.dataset.b, action: b.dataset.act })
+          });
+          await fetchQuestions();
+          document.getElementById('btnScanDup').click();
+        });
+      });
+    });
+
     document.getElementById('selectAll').addEventListener('change', (e) => {
       state.questions.forEach((q) => {
         if (e.target.checked) state.selectedIds.add(q.id);
